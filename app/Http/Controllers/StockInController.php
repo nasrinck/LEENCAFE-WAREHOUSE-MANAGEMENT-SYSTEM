@@ -444,11 +444,12 @@ $oldValues = [
 
 
     DB::transaction(function () use (
-        $referenceNo,
-        $validated,
-        $productsToCheck,
-        &$productsForAlerts
-    ) {
+    $referenceNo,
+    $validated,
+    $productsToCheck,
+    $oldValues,
+    &$productsForAlerts
+) {
         $existingStockIns = StockIn::where('reference_no', $referenceNo)
             ->lockForUpdate()
             ->get();
