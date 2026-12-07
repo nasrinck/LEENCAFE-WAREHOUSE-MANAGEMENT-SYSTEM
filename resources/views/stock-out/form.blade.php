@@ -48,12 +48,7 @@
         {{-- Product Search Card --}}
         <div class="card border-0 shadow-sm mb-4">
 
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold">
-                    <i class="bi bi-search text-primary me-2"></i>
-                    Product Search
-                </h5>
-            </div>
+            
 
             <div class="card-body p-4">
 
