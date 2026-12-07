@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\StockBatch;
 
 class Supplier extends Model
 {
@@ -14,4 +15,9 @@ class Supplier extends Model
         'address',
         'status',
     ];
+
+    public function stockBatches()
+{
+    return $this->hasMany(StockBatch::class, 'supplier_id');
+}
 }
