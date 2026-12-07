@@ -6,7 +6,7 @@
 
 <div class="mb-4">
 
-    <h4 class="fw-bold">Welcome to LEENCAFE Warehouse</h4>
+    <h4 class="fw-bold">Welcome to CAFELEEN Warehouse</h4>
 
     <p class="text-muted">
         Manage your warehouse inventory and stock transactions.
