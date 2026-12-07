@@ -1,0 +1,547 @@
+/* AdminLTE 4 */
+@import "admin-lte/dist/css/adminlte.min.css";
+
+/* Bootstrap Icons */
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+/* OverlayScrollbars */
+@import "overlayscrollbars/styles/overlayscrollbars.css";
+
+/* =====================================
+   LEENCAFE - BLACK RED WHITE THEME
+===================================== */
+
+:root {
+    --bs-primary: #ed1c24;
+    --bs-primary-rgb: 237, 28, 36;
+}
+
+/* MAIN WEBSITE BACKGROUND */
+.app-main,
+.app-content,
+.app-content-header {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* TOP NAVBAR */
+.app-header {
+    background-color: #a00e13 !important;
+    border-bottom: none !important;
+}
+
+.app-header .nav-link,
+.app-header .navbar-nav .nav-link,
+.app-header .bi {
+    color: #ffffff !important;
+}
+
+/* SIDEBAR */
+.app-sidebar {
+    background-color: #680505 !important;
+}
+
+/* SIDEBAR BRAND */
+.app-sidebar .brand-link {
+    background-color: #0a0a0a !important;
+    color: #ffffff !important;
+}
+
+/* SIDEBAR MENU */
+.app-sidebar .nav-link {
+    color: #ffffff !important;
+}
+
+/* SIDEBAR ICONS */
+.app-sidebar .nav-icon {
+    color: #ffffff !important;
+}
+
+/* ACTIVE SIDEBAR MENU */
+.app-sidebar .nav-link.active {
+    background-color: #dd3a25 !important;
+    color: #ffffff !important;
+}
+
+/* SIDEBAR HOVER */
+.app-sidebar .nav-link:hover {
+    background-color: #e9672b !important;
+    color: #0f0f0f !important;
+}
+
+/* PAGE HEADINGS */
+.app-content-header h1,
+.app-content-header h2,
+.app-main h1,
+.app-main h2,
+.app-main h3 {
+    color: #000000 !important;
+}
+
+/* CARDS */
+.card {
+    background-color: #ffffff !important;
+    border: 1px solid #5c5757 !important;
+    color: #000000 !important;
+}
+
+.card-header {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* TABLES */
+.table {
+    background-color: #ffffff !important;
+    color: #080808 !important;
+}
+
+.table th {
+    background-color: #f2f2f2 !important;
+    color: #a39797 !important;
+}
+
+.table td {
+    color: #1a1919 !important;
+}
+
+/* BUTTONS */
+.btn-primary {
+    background-color: #ed1c24 !important;
+    border-color: #ed1c24 !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover {
+    background-color: #b5121b !important;
+    border-color: #b5121b !important;
+}
+
+/* FORM INPUTS */
+.form-control,
+.form-select {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #cccccc !important;
+}
+
+/* LABELS */
+.form-label,
+label {
+    color: #000000 !important;
+}
+
+/* FOOTER */
+.app-footer {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+
+
+
+
+
+/* =================================
+   FIX CONTENT TEXT VISIBILITY
+================================= */
+
+/* Main content text */
+.app-main {
+    color: #000000 !important;
+}
+
+/* Paragraphs and descriptions */
+.app-main p,
+.app-main small,
+.app-main .text-muted,
+.app-main .text-body-secondary,
+.app-main .form-text {
+    color: #555555 !important;
+}
+
+/* Page headings */
+.app-main h1,
+.app-main h2,
+.app-main h3,
+.app-main h4,
+.app-main h5 {
+    color: #000000 !important;
+}
+
+/* Form labels */
+.app-main label {
+    color: #000000 !important;
+}
+
+/* Input text */
+.app-main .form-control,
+.app-main .form-select {
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+/* Input placeholder text */
+.app-main .form-control::placeholder {
+    color: #777777 !important;
+    opacity: 1 !important;
+}
+
+/* Table text */
+.app-main .table,
+.app-main .table th,
+.app-main .table td {
+    color: #0c0c0c !important;
+}
+
+/* Card headings */
+.app-main .card-title {
+    color: #000000 !important;
+}
+
+
+
+
+
+/* =====================================
+   GLOBAL TABLE DESIGN - ALL PAGES
+===================================== */
+
+/* Table background and text */
+.app-main table,
+.app-main .table {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Table header */
+.app-main table thead th,
+.app-main .table thead th {
+    background-color: #eeeeee !important;
+    color: #000000 !important;
+    border-color: #dddddd !important;
+}
+
+/* Table body cells */
+.app-main table tbody td,
+.app-main .table tbody td {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border-color: #dddddd !important;
+}
+
+/* Alternating table rows */
+.app-main .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: #f5f5f5 !important;
+    color: #000000 !important;
+}
+
+/* Table hover */
+.app-main .table-hover tbody tr:hover > * {
+    background-color: #ffe5e5 !important;
+    color: #000000 !important;
+}
+
+/* Links inside tables */
+.app-main table a {
+    color: #d71920 !important;
+}
+
+/* Text inside table buttons */
+.app-main table .btn {
+    color: #ffffff !important;
+}
+
+/* Empty table messages */
+.app-main table td,
+.app-main table th {
+    opacity: 1 !important;
+}
+
+
+
+
+
+
+/* =====================================
+   GLOBAL ACTION BUTTON VISIBILITY
+===================================== */
+
+/* Edit buttons */
+.app-main table .btn-warning,
+.app-main table .btn-edit {
+    background-color: #ffc107 !important;
+    border-color: #ffc107 !important;
+    color: #000000 !important;
+}
+
+/* Delete buttons */
+.app-main table .btn-danger,
+.app-main table .btn-delete {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: #ffffff !important;
+}
+
+/* All action button icons */
+.app-main table .btn i,
+.app-main table .btn svg,
+.app-main table .btn .bi {
+    color: inherit !important;
+    fill: currentColor !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* All action buttons */
+.app-main table .btn {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+
+
+
+
+
+
+/* EDIT ICON - ALWAYS VISIBLE */
+.app-main a.btn-outline-primary,
+.app-main a.btn-outline-primary i {
+    color: #ed1c24 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    border-color: #ed1c24 !important;
+}
+
+/* DELETE ICON - ALWAYS VISIBLE */
+.app-main button.btn-outline-danger,
+.app-main button.btn-outline-danger i {
+    color: #dc3545 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    border-color: #dc3545 !important;
+}
+
+/* Keep button backgrounds white */
+.app-main .btn-outline-primary,
+.app-main .btn-outline-danger {
+    background-color: #ffffff !important;
+}
+
+/* Hover effect */
+.app-main .btn-outline-primary:hover {
+    background-color: #ed1c24 !important;
+    color: #ffffff !important;
+}
+
+.app-main .btn-outline-danger:hover {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+}
+
+
+
+/* CAFE LEEN BRAND AREA */
+.app-sidebar .brand-link {
+    background-color: #000000 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 75px;
+    padding: 10px;
+    border-bottom: 1px solid #333333;
+}
+
+/* CAFE LEEN TEXT */
+.cafe-leen-brand {
+    font-family: 'Cinzel', serif !important;
+    font-style: italic !important;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff !important;
+}
+
+
+
+
+
+
+
+/* ADD SUPPLIER MODAL - LIGHT THEME */
+
+.modal-content {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+.modal-header,
+.modal-body,
+.modal-footer {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+.modal-title,
+.modal-body label {
+    color: #000000 !important;
+}
+
+.modal-body .form-control,
+.modal-body .form-select {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #cccccc !important;
+}
+
+.modal-body .form-control::placeholder {
+    color: #777777 !important;
+    opacity: 1 !important;
+}
+
+.modal-content .btn-close {
+    filter: none !important;
+}
+
+
+
+
+
+
+
+/* LOGIN PAGE RED BACKGROUND */
+.login-page {
+    background-color: #a79999 !important;
+    background-image: none !important;
+}
+
+/* LOGIN CARD */
+.login-box .card {
+    background-color: #ffffff !important;
+}
+
+/* LOGIN TEXT */
+.login-box,
+.login-box label,
+.login-box h1,
+.login-box h2,
+.login-box h3 {
+    color: #000000;
+}
+
+
+
+
+/* Desktop Notification Button */
+.desktop-notification-btn {
+    background-color: #ed1c24;
+    color: #ffffff;
+    border: 1px solid #ed1c24;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.desktop-notification-btn:hover {
+    background-color: #c81019;
+    border-color: #c81019;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(237, 28, 36, 0.25);
+}
+
+.desktop-notification-btn:disabled {
+    background-color: #961b05;
+    border-color: #611f04;
+    color: #ffffff;
+    opacity: 1;
+    cursor: default;
+}
+
+/* Expiry Date Calendar Icon */
+.expiry-input {
+    position: relative;
+    color-scheme: light;
+}
+
+.expiry-input::-webkit-calendar-picker-indicator {
+    opacity: 1 !important;
+    display: block !important;
+    visibility: visible !important;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    background-color: transparent;
+}
+
+
+/* Make date picker calendar icon visible */
+input[type="date"] {
+    color-scheme: light;
+    background-color: #fff !important;
+    cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    opacity: 1 !important;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    filter: none;
+}
+
+
+
+
+
+
+
+
+
+
+/* =====================================
+   COMPACT PAGE AND TABLE ALIGNMENT
+===================================== */
+
+/* Reduce unnecessary space around page content */
+.app-content {
+    padding: 10px 15px !important;
+}
+
+.app-content-header {
+    padding: 10px 15px !important;
+}
+
+/* Reduce extra space inside cards */
+.app-main .card-body {
+    padding: 12px !important;
+}
+
+.app-main .card-header {
+    padding: 10px 12px !important;
+}
+
+/* Compact table rows */
+.app-main .table th,
+.app-main .table td {
+    padding: 6px 10px !important;
+    line-height: 1.3 !important;
+    vertical-align: middle !important;
+}
+
+/* Table heading alignment */
+.app-main .table th {
+    font-weight: 600 !important;
+    white-space: nowrap;
+}
+
+/* Prevent unnecessary table spacing */
+.app-main .table {
+    margin-bottom: 0 !important;
+    border-collapse: collapse !important;
+}
