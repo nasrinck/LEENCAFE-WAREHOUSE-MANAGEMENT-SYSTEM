@@ -260,10 +260,6 @@
 
         <div id="searchMessage" class="small mt-2"></div>
 
-        <small class="text-muted">
-            Scan a barcode or type a product name. Select a product to add it to the purchase list.
-        </small>
-
     </div>
 
 
