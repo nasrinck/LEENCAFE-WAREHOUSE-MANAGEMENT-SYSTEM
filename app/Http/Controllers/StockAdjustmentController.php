@@ -85,34 +85,49 @@ class StockAdjustmentController extends Controller
         ]);
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'adjustment_date' => 'required|date',
-            'product_id' => 'required|exists:products,id',
-            'barcode' => 'required|string',
-            'adjustment_type' => 'required|in:increase,decrease',
-            'quantity' => 'required|numeric|gt:0',
-            'reason' => 'required|string|max:255',
+   public function store(Request $request)
+{
+    $validated = $request->validate([
+        'adjustment_date' => 'required|date',
+        'product_id' => 'required|array|min:1',
+        'product_id.*' => 'required|exists:products,id',
+        'barcode' => 'required|array|min:1',
+        'barcode.*' => 'required|string',
+        'adjustment_type' => 'required|in:increase,decrease',
+        'quantity' => 'required|array|min:1',
+        'quantity.*' => 'required|numeric|gt:0',
+        'reason' => 'required|string|max:255',
+    ]);
+
+    // Make sure every product has a barcode and quantity.
+    if (
+        count($validated['product_id']) !== count($validated['barcode']) ||
+        count($validated['product_id']) !== count($validated['quantity'])
+    ) {
+        throw ValidationException::withMessages([
+            'products' => 'Product details are incomplete. Please check the selected products.',
         ]);
+    }
 
-        $savedProduct = null;
+    $savedProducts = DB::transaction(function () use ($validated) {
 
-        DB::transaction(function () use ($validated, &$savedProduct) {
+        $productsForAlerts = [];
 
-            $product = Product::where('id', $validated['product_id'])
-                ->where('barcode', $validated['barcode'])
+        foreach ($validated['product_id'] as $index => $productId) {
+
+            $product = Product::where('id', $productId)
+                ->where('barcode', $validated['barcode'][$index])
                 ->where('status', true)
                 ->lockForUpdate()
                 ->first();
 
             if (!$product) {
                 throw ValidationException::withMessages([
-                    'barcode' => 'Barcode does not match the selected product.',
+                    'barcode' => 'A barcode does not match its selected product.',
                 ]);
             }
 
-            $quantity = round((float) $validated['quantity'], 3);
+            $quantity = round((float) $validated['quantity'][$index], 3);
 
             $adjustment = StockAdjustment::create([
                 'adjustment_date' => $validated['adjustment_date'],
@@ -160,8 +175,8 @@ class StockAdjustmentController extends Controller
                 if ($quantity > $availableStock) {
                     throw ValidationException::withMessages([
                         'quantity' =>
-                            'Insufficient stock. Available stock: ' .
-                            number_format($availableStock, 3),
+                            'Insufficient stock for ' . $product->product_name .
+                            '. Available stock: ' . number_format($availableStock, 3),
                     ]);
                 }
 
@@ -200,15 +215,19 @@ class StockAdjustmentController extends Controller
                 }
             }
 
-            $savedProduct = $product;
-        });
-
-        if ($savedProduct) {
-            StockAlertService::checkMinimumStock($savedProduct);
+            $productsForAlerts[$product->id] = $product;
         }
 
-        return redirect()
-            ->route('stock-adjustment.index')
-            ->with('success', 'Stock Adjustment saved successfully!');
+        return array_values($productsForAlerts);
+    });
+
+    // Check minimum stock for every adjusted product.
+    foreach ($savedProducts as $product) {
+        StockAlertService::checkMinimumStock($product);
     }
+
+    return redirect()
+        ->route('stock-adjustment.index')
+        ->with('success', 'Stock Adjustment saved successfully!');
+}
 }
