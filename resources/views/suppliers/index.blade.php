@@ -17,16 +17,10 @@
     <a href="{{ route('suppliers.create') }}" class="btn btn-primary">
         <i class="bi bi-plus-lg"></i> Add New Supplier
     </a>
-
 </div>
-
-
 <div class="content-card">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-
-        
-
         <form action="{{ route('suppliers.index') }}" method="GET" class="d-flex">
 
             <input type="text"
@@ -41,10 +35,7 @@
             </button>
 
         </form>
-
     </div>
-
-
     <div class="table-responsive">
 
         <table class="table table-hover align-middle">

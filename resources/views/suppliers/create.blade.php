@@ -4,6 +4,12 @@
 
 @section('content')
 
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
+
 <div class="mb-4">
 
     <h4 class="fw-bold">Add New Supplier</h4>
