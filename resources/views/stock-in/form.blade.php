@@ -808,13 +808,23 @@ checkReferenceNumber();
     // Add selected product to table
     function addProduct(product, isExisting = false) {
 
+    console.log('Selected product object:', product);
+
+    const productId = product.id ?? product.product_id;
+
+if (!productId) {
+    console.error('Product ID is missing:', product);
+    alert('Product ID is missing. Please search for the product again.');
+    return;
+}
+    
+
     // Prevent the same product from being added twice.
     const duplicate = Array.from(
         selectedProducts.querySelectorAll('.selected-product-row')
     ).some(function (row) {
-        return row.dataset.productId == product.id;
+        return row.dataset.productId == productId;
     });
-
     if (duplicate) {
         searchMessage.innerHTML =
             '<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> This product is already in the Stock In list.</span>';
@@ -831,7 +841,7 @@ const rows = selectedProducts.querySelectorAll('.selected-product-row');
     const row = document.createElement('tr');
 
     row.className = 'selected-product-row';
-    row.dataset.productId = product.id;
+    row.dataset.productId = productId;
 
     row.innerHTML = `
 
@@ -848,7 +858,7 @@ const rows = selectedProducts.querySelectorAll('.selected-product-row');
 
             <input type="hidden"
                    name="products[${productIndex}][product_id]"
-                   value="${escapeHTML(product.id)}">
+                   value="${escapeHTML(productId)}">
         </td>
 
         <td>${escapeHTML(product.category || '-')}</td>
@@ -1081,19 +1091,11 @@ draftObserver.observe(selectedProducts, {
 
             const data = await response.json();
 
-           if (response.status === 404 && !data.success) {
+          if (response.status === 404 && !data.success) {
 
-    notFoundSearchValue = search;
-
+    // Do not show "Product Not Found" for partial searches.
     resultsBox.style.display = 'none';
     searchMessage.innerHTML = '';
-
-    const notFoundModal = new bootstrap.Modal(
-        document.getElementById('productNotFoundModal')
-    );
-
-    notFoundModal.show();
-
     return;
 }
 
@@ -1245,7 +1247,8 @@ document.getElementById('stockInProductForm').addEventListener('submit', async f
         }
 
         // Automatically add the new product to Stock In table
-        addProduct(data.product);
+        console.log('Product response from Laravel:', data.product);
+addProduct(data.product);
 
         // Clear popup form
         form.reset();

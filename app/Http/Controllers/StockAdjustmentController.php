@@ -10,6 +10,7 @@ use App\Services\StockAlertService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\FormDraft;
 
 class StockAdjustmentController extends Controller
 {
@@ -225,6 +226,11 @@ class StockAdjustmentController extends Controller
     foreach ($savedProducts as $product) {
         StockAlertService::checkMinimumStock($product);
     }
+
+    // Delete Stock Adjustment draft after successful submission.
+FormDraft::where('user_id', auth()->id())
+    ->where('form_key', 'stock-adjustment-create')
+    ->delete();
 
     return redirect()
         ->route('stock-adjustment.index')

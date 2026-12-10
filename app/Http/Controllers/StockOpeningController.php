@@ -8,6 +8,7 @@ use App\Models\StockOpening;
 use App\Services\StockAlertService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\FormDraft;
 
 class StockOpeningController extends Controller
 {
@@ -145,6 +146,12 @@ class StockOpeningController extends Controller
         foreach ($savedProducts as $product) {
             StockAlertService::checkMinimumStock($product);
         }
+
+
+        // Delete Stock Opening draft after successful submission.
+FormDraft::where('user_id', auth()->id())
+    ->where('form_key', 'stock-opening-create')
+    ->delete();
 
         return redirect()
             ->route('stock-opening.index')
