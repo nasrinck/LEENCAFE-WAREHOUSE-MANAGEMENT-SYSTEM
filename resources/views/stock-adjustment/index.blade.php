@@ -314,10 +314,7 @@ function showMessage(message, type = 'danger') {
 
 function addProduct(product) {
 
-    if (selectedProducts.querySelector('.product-row')) {
-        showMessage('Only one product can be adjusted at a time.', 'warning');
-        return;
-    }
+    
 
     const emptyRow = document.getElementById('emptyRow');
 
@@ -332,8 +329,9 @@ function addProduct(product) {
     const cells = [];
 
     const numberCell = document.createElement('td');
-    numberCell.textContent = '1';
-    cells.push(numberCell);
+numberCell.textContent =
+    selectedProducts.querySelectorAll('.product-row').length + 1;
+cells.push(numberCell);
 
     const barcodeCell = document.createElement('td');
     barcodeCell.textContent = product.barcode;
@@ -352,7 +350,7 @@ function addProduct(product) {
 
     const quantityInput = document.createElement('input');
     quantityInput.type = 'number';
-    quantityInput.name = 'quantity';
+    quantityInput.name = 'quantity[]';
     quantityInput.className = 'form-control';
     quantityInput.min = '0.001';
     quantityInput.step = '0.001';
@@ -377,14 +375,14 @@ function addProduct(product) {
     // Hidden product ID
     const productIdInput = document.createElement('input');
     productIdInput.type = 'hidden';
-    productIdInput.name = 'product_id';
+    productIdInput.name = 'product_id[]';
     productIdInput.value = product.id;
     row.appendChild(productIdInput);
 
     // Hidden barcode
     const barcodeInput = document.createElement('input');
     barcodeInput.type = 'hidden';
-    barcodeInput.name = 'barcode';
+    barcodeInput.name = 'barcode[]';
     barcodeInput.value = product.barcode;
     row.appendChild(barcodeInput);
 
@@ -481,6 +479,11 @@ selectedProducts.addEventListener('click', function(event) {
     }
 
     removeButton.closest('tr').remove();
+
+    // Update row numbers after removing a product.
+selectedProducts.querySelectorAll('.product-row').forEach((row, index) => {
+    row.cells[0].textContent = index + 1;
+});
 
     if (selectedProducts.querySelectorAll('.product-row').length === 0) {
         selectedProducts.innerHTML = `
