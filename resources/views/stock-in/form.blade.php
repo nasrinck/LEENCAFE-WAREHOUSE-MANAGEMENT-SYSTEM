@@ -784,18 +784,7 @@ function addProduct(product, isExisting = false) {
 
     const rows = selectedProducts.querySelectorAll('.selected-product-row');
 
-    // Prevent duplicate product entries.
-    const duplicate = Array.from(rows).some(function (row) {
-        return row.dataset.productId == product.id;
-    });
-
-    if (duplicate) {
-
-        searchMessage.innerHTML =
-            '<span class="text-warning">This product is already in the list.</span>';
-
-        return;
-    }
+   
 
     const emptyRow = document.getElementById('emptyRow');
 
