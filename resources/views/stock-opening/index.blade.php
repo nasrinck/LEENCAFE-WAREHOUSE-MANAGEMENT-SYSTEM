@@ -39,7 +39,9 @@
 
         <div class="card-body">
 
-            <form action="{{ route('stock-opening.store') }}" method="POST">
+            <form id="stockOpeningForm"
+      action="{{ route('stock-opening.store') }}"
+      method="POST">
                 @csrf
 
                {{-- Date, Product Search and Search Button --}}
@@ -362,6 +364,166 @@ async function searchProduct() {
 }
 
 searchButton.addEventListener('click', searchProduct);
+
+// =====================================
+// STOCK OPENING AUTOMATIC DRAFT SYSTEM
+// =====================================
+
+const openingForm = document.getElementById('stockOpeningForm');
+
+const draftFormKey = 'stock-opening-create';
+
+const draftShowUrl = "{{ url('/form-drafts') }}/" + encodeURIComponent(draftFormKey);
+const draftStoreUrl = draftShowUrl;
+const draftDeleteUrl = draftShowUrl;
+
+const csrfToken = openingForm.querySelector('input[name="_token"]').value;
+
+let draftReady = false;
+let draftSaveTimer = null;
+
+// Collect date and dynamically added products.
+function collectOpeningDraft() {
+
+    const products = Array.from(
+        selectedProducts.querySelectorAll('.product-row')
+    ).map(row => ({
+        id: row.dataset.productId,
+        barcode: row.querySelector('input[name$="[barcode]"]')?.value || '',
+        product_name: row.cells[2].childNodes[0].textContent.trim(),
+        quantity: row.querySelector('input[name$="[quantity]"]')?.value || ''
+    }));
+
+    return {
+        opening_date: openingForm.querySelector('[name="opening_date"]').value,
+        products: products
+    };
+}
+
+// Restore saved products.
+function restoreOpeningDraft(draft) {
+
+    openingForm.querySelector('[name="opening_date"]').value =
+        draft.opening_date || '';
+
+    selectedProducts.innerHTML = '';
+    productIndex = 0;
+
+    (draft.products || []).forEach(function (product) {
+
+        addProduct({
+            id: product.id,
+            barcode: product.barcode,
+            product_name: product.product_name
+        });
+
+        const rows = selectedProducts.querySelectorAll('.product-row');
+        const row = rows[rows.length - 1];
+
+        if (row) {
+            row.querySelector('input[name$="[quantity]"]').value =
+                product.quantity || '';
+        }
+
+    });
+
+    updateRowNumbers();
+}
+
+// Load saved draft from database.
+fetch(draftShowUrl, {
+    headers: {
+        'Accept': 'application/json'
+    }
+})
+.then(response => response.json())
+.then(data => {
+
+    if (data.draft) {
+        restoreOpeningDraft(data.draft);
+        console.log('Stock Opening draft restored.');
+    }
+
+    draftReady = true;
+
+})
+.catch(error => {
+
+    console.error('Stock Opening draft restore error:', error);
+    draftReady = true;
+
+});
+
+// Save draft automatically.
+function scheduleOpeningDraftSave() {
+
+    if (!draftReady) return;
+
+    clearTimeout(draftSaveTimer);
+
+    draftSaveTimer = setTimeout(function () {
+
+        fetch(draftStoreUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                draft_data: collectOpeningDraft()
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Draft saving failed.');
+            }
+
+            return response.json();
+        })
+        .then(() => {
+            console.log('Stock Opening draft saved.');
+        })
+        .catch(error => {
+            console.error('Stock Opening draft saving error:', error);
+        });
+
+    }, 800);
+}
+
+openingForm.addEventListener('input', scheduleOpeningDraftSave);
+openingForm.addEventListener('change', scheduleOpeningDraftSave);
+
+// Detect dynamically added or removed products.
+const openingDraftObserver = new MutationObserver(function () {
+    scheduleOpeningDraftSave();
+});
+
+openingDraftObserver.observe(selectedProducts, {
+    childList: true
+});
+
+// Keep draft if submission fails.
+// Clear it after Laravel reports success.
+openingForm.addEventListener('submit', function () {
+
+    clearTimeout(draftSaveTimer);
+
+    const pendingDrafts = JSON.parse(
+        sessionStorage.getItem('pendingDrafts') || '[]'
+    );
+
+    pendingDrafts.push({
+        url: draftDeleteUrl,
+        csrf: csrfToken
+    });
+
+    sessionStorage.setItem(
+        'pendingDrafts',
+        JSON.stringify(pendingDrafts)
+    );
+
+});
 
 searchInput.addEventListener('keydown', function(event) {
 

@@ -14,7 +14,7 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\AuditLogController;
-
+use App\Http\Controllers\FormDraftController;
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
@@ -236,6 +236,19 @@ Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])
 
 Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])
     ->name('push-subscriptions.destroy');
+
+
+
+
+    // Form Draft Routes
+Route::get('/form-drafts/{formKey}', [FormDraftController::class, 'show'])
+    ->name('form-drafts.show');
+
+Route::post('/form-drafts/{formKey}', [FormDraftController::class, 'store'])
+    ->name('form-drafts.store');
+
+Route::delete('/form-drafts/{formKey}', [FormDraftController::class, 'destroy'])
+    ->name('form-drafts.destroy');
 
 });
 

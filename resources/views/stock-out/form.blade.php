@@ -47,14 +47,6 @@
 
         {{-- Product Search Card --}}
         <div class="card border-0 shadow-sm mb-4">
-
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold">
-                    <i class="bi bi-search text-primary me-2"></i>
-                    Product Search
-                </h5>
-            </div>
-
             <div class="card-body p-4">
 
                 <label class="form-label fw-semibold">
@@ -181,6 +173,12 @@
 
                         </button>
 
+                        <div class="text-end mb-2">
+    <small id="draftStatus" class="text-muted">
+        Draft saving is enabled.
+    </small>
+</div>
+
                         <button type="submit"
                                 class="btn btn-primary px-4"
                                 id="saveButton"
@@ -286,6 +284,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const resetButton = document.getElementById('resetButton');
 
     const stockOutForm = document.getElementById('stockOutForm');
+
+    // Draft settings
+const draftFormKey = @json(
+    isset($editing) && $editing
+        ? 'stock-out-edit-' . $referenceNo
+        : 'stock-out-create'
+);
+
+const draftShowUrl = @json(route('form-drafts.show', ['formKey' => '__FORM_KEY__']))
+    .replace('__FORM_KEY__', encodeURIComponent(draftFormKey));
+
+const draftStoreUrl = @json(route('form-drafts.store', ['formKey' => '__FORM_KEY__']))
+    .replace('__FORM_KEY__', encodeURIComponent(draftFormKey));
+
+const csrfToken = stockOutForm.querySelector('input[name="_token"]').value;
+
+const draftStatus = document.getElementById('draftStatus');
 
     let productIndex = 0;
     let selectedProductIds = new Set();
@@ -606,91 +621,15 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedProducts.prepend(row);
 
         selectedProductIds.add(Number(product.id));
-
-
-
-/*
-    // Load existing products when editing a Stock Out transaction
-@if(isset($editing) && $editing)
-
-    const existingProducts = @json($products);
-
-    existingProducts.forEach(function (product) {
-
-        addProduct(product);
-
-        const row = selectedProducts.querySelector(
-            '.product-row[data-product-id="' + product.id + '"]'
-        );
-
-        if (row) {
-
-            const quantityInput = row.querySelector('.quantity-input');
-
-            quantityInput.value = product.quantity;
-
-            updateRemainingStock(quantityInput);
-
-        }
-
-    });
-
-    showMessage(
-        'You are editing Stock Out Reference: {{ $referenceNo }}',
-        'info'
-    );
-
-@endif
-*/
-
-
-
         updateTotalProducts();
-
-        // Load existing products when editing a Stock Out transaction
-@if(isset($editing) && $editing)
-
-    const existingProducts = @json($products);
-
-    console.log('Existing Stock Out Products:', existingProducts);
-
-    existingProducts.forEach(function (product) {
-
-        addProduct(product);
-
-        const row = selectedProducts.querySelector(
-            '.product-row[data-product-id="' + product.id + '"]'
-        );
-
-        if (row) {
-            const quantityInput = row.querySelector('.quantity-input');
-
-            quantityInput.value = product.quantity;
-
-            updateRemainingStock(quantityInput);
-        }
-
-    });
-
-    showMessage('You are editing Stock Out Reference: {{ $referenceNo }}', 'info');
-
-@endif
-
-
         showMessage(
             product.product_name + ' added successfully.',
             'success'
         );
-
-
         // Focus quantity field
         row.querySelector('.quantity-input').focus();
 
     }
-
-
-
-
     // Load existing products when editing a Stock Out transaction
 @if(isset($editing) && $editing)
 
@@ -722,6 +661,141 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
 @endif
+
+
+// Restore saved Stock Out draft
+let draftReady = false;
+
+fetch(draftShowUrl)
+    .then(response => response.json())
+    .then(data => {
+        if (!data.draft) {
+            draftReady = true;
+            return;
+        }
+
+        const draft = data.draft;
+
+        // Remove currently displayed products
+        selectedProducts.querySelectorAll('.product-row').forEach(row => {
+            row.remove();
+        });
+
+        selectedProductIds.clear();
+        productIndex = 0;
+
+        // Restore saved products in their original order
+        (draft.products || []).slice().reverse().forEach(product => {
+            const productData = {
+                id: Number(product.product_id),
+                barcode: product.barcode,
+                product_name: product.product_name,
+                category: product.category,
+                available_stock: Number(product.available_stock),
+                unit: product.unit
+            };
+
+            addProduct(productData);
+
+            const row = selectedProducts.querySelector(
+                '.product-row[data-product-id="' + product.product_id + '"]'
+            );
+
+            if (row) {
+                const quantityInput = row.querySelector('.quantity-input');
+                quantityInput.value = product.quantity || '';
+                updateRemainingStock(quantityInput);
+            }
+        });
+
+        updateTotalProducts();
+
+        if (draftStatus) {
+            draftStatus.textContent = 'Draft restored successfully.';
+        }
+
+        draftReady = true;
+    })
+    .catch(error => {
+        console.error('Error restoring Stock Out draft:', error);
+        draftReady = true;
+    });
+
+
+    // Automatically save Stock Out draft
+let draftSaveTimer = null;
+
+function collectDraftData() {
+    const products = Array.from(
+        selectedProducts.querySelectorAll('.product-row')
+    ).map(row => ({
+        product_id: row.dataset.productId || '',
+        barcode: row.querySelector('input[name$="[barcode]"]')?.value || '',
+        product_name: row.querySelector('.product-name')?.textContent.trim() || '',
+        category: row.querySelector('.product-name')
+            ?.parentElement.querySelector('.small')?.textContent.trim() || '',
+        available_stock: row.dataset.availableStock ||
+            row.querySelector('.available-value')?.textContent.trim() || '',
+        unit: row.cells[4]?.textContent.trim() || '',
+        quantity: row.querySelector('.quantity-input')?.value || ''
+    }));
+
+    return { products };
+}
+
+function scheduleDraftSave() {
+    if (!draftReady) return;
+
+    clearTimeout(draftSaveTimer);
+
+    if (draftStatus) {
+        draftStatus.textContent = 'Saving draft...';
+    }
+
+    draftSaveTimer = setTimeout(() => {
+        fetch(draftStoreUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                draft_data: collectDraftData()
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Draft saving failed.');
+            }
+
+            return response.json();
+        })
+        .then(() => {
+            if (draftStatus) {
+                draftStatus.textContent = 'Draft saved automatically.';
+            }
+        })
+        .catch(error => {
+            console.error('Stock Out draft saving error:', error);
+
+            if (draftStatus) {
+                draftStatus.textContent = 'Unable to save draft.';
+            }
+        });
+    }, 800);
+}
+
+// Save when form fields change
+stockOutForm.addEventListener('input', scheduleDraftSave);
+stockOutForm.addEventListener('change', scheduleDraftSave);
+
+// Save when products are added or removed
+const draftObserver = new MutationObserver(scheduleDraftSave);
+
+draftObserver.observe(selectedProducts, {
+    childList: true
+});
 
 
     // Calculate remaining stock

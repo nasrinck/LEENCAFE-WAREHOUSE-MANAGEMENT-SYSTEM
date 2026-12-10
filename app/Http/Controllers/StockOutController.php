@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Services\StockAlertService;
 use App\Traits\LogsActivity;
+use App\Models\FormDraft;
 
 class StockOutController extends Controller
 {
@@ -308,6 +309,11 @@ public function edit($referenceNo)
             StockAlertService::checkMinimumStock($product);
         }
 
+        // Delete Stock Out draft after successful submission
+FormDraft::where('user_id', auth()->id())
+    ->where('form_key', 'stock-out-create')
+    ->delete();
+
 
         return redirect()
             ->route('stock-out.index')
@@ -499,6 +505,11 @@ $oldValues = [
     foreach ($savedProducts as $product) {
         StockAlertService::checkMinimumStock($product);
     }
+
+    // Delete Stock Out edit draft after successful update
+FormDraft::where('user_id', auth()->id())
+    ->where('form_key', 'stock-out-edit-' . $referenceNo)
+    ->delete();
 
     return redirect()
         ->route('stock-out.index')

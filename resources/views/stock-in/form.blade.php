@@ -14,15 +14,15 @@
         background: #ffffff;
         border: 1px solid #c2c7ce;
         border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 22px;
+        padding: 10px;
+        margin-bottom: 15px;
     }
 
     .section-heading {
         font-size: 16px;
         font-weight: 700;
         color: #323330;
-        margin-bottom: 18px;
+        margin-bottom: 10px;
     }
 
     .form-label {
@@ -259,11 +259,6 @@
         </div>
 
         <div id="searchMessage" class="small mt-2"></div>
-
-        <small class="text-muted">
-            Scan a barcode or type a product name. Select a product to add it to the purchase list.
-        </small>
-
     </div>
 
 
@@ -324,6 +319,14 @@
         @enderror
 
     </div>
+
+
+    {{-- DRAFT STATUS --}}
+<div class="d-flex justify-content-end mb-2">
+    <small id="draftStatus" class="text-muted">
+        Draft saving is enabled.
+    </small>
+</div>
 
 
     {{-- SAVE BUTTON --}}
@@ -636,6 +639,29 @@ document.addEventListener('DOMContentLoaded', function () {
     const productCount = document.getElementById('productCount');
     const saveButton = document.getElementById('saveButton');
 
+
+    // Draft settings
+const form = document.getElementById('stockInForm');
+
+const draftFormKey = @json(
+    isset($editingReference)
+        ? 'stock-in-edit-' . $editingReference
+        : 'stock-in-create'
+);
+
+const draftShowUrl = @json(route('form-drafts.show', ['formKey' => '__FORM_KEY__']))
+    .replace('__FORM_KEY__', encodeURIComponent(draftFormKey));
+
+const draftStoreUrl = @json(route('form-drafts.store', ['formKey' => '__FORM_KEY__']))
+    .replace('__FORM_KEY__', encodeURIComponent(draftFormKey));
+
+const draftDeleteUrl = @json(route('form-drafts.destroy', ['formKey' => '__FORM_KEY__']))
+    .replace('__FORM_KEY__', encodeURIComponent(draftFormKey));
+
+const csrfToken = form.querySelector('input[name="_token"]').value;
+
+const draftStatus = document.getElementById('draftStatus');
+
     const supplierForm = document.getElementById('supplierForm');
     const supplierSelect = document.getElementById('supplier_id');
 
@@ -780,25 +806,25 @@ checkReferenceNumber();
 
 
     // Add selected product to table
-function addProduct(product, isExisting = false) {
+    function addProduct(product, isExisting = false) {
 
-    const rows = selectedProducts.querySelectorAll('.selected-product-row');
-
-    // Prevent duplicate product entries.
-    const duplicate = Array.from(rows).some(function (row) {
+    // Prevent the same product from being added twice.
+    const duplicate = Array.from(
+        selectedProducts.querySelectorAll('.selected-product-row')
+    ).some(function (row) {
         return row.dataset.productId == product.id;
     });
 
     if (duplicate) {
-
         searchMessage.innerHTML =
-            '<span class="text-warning">This product is already in the list.</span>';
-
+            '<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> This product is already in the Stock In list.</span>';
+        searchInput.value = '';
+        resultsBox.style.display = 'none';
+        searchInput.focus();
         return;
     }
-
+    const rows = selectedProducts.querySelectorAll('.selected-product-row');
     const emptyRow = document.getElementById('emptyRow');
-
     if (emptyRow) {
         emptyRow.remove();
     }
@@ -893,6 +919,129 @@ existingProducts.forEach(function (product) {
 
 updateProductCount();
 
+
+
+// Restore saved Stock In draft
+fetch(draftShowUrl)
+    .then(response => response.json())
+    .then(data => {
+        if (!data.draft) {
+    draftReady = true;
+    return;
+}
+
+        const draft = data.draft;
+
+        // Restore supplier and reference number
+        supplierSelect.value = draft.supplier_id || '';
+        supplierSelect.dispatchEvent(new Event('change'));
+
+        const referenceInput = document.getElementById('reference_no');
+        referenceInput.value = draft.reference_no || '';
+        referenceInput.dispatchEvent(new Event('input'));
+
+        // Replace the initially loaded products with draft products
+        selectedProducts.innerHTML = '';
+        productIndex = 0;
+
+        // addProduct() inserts at the top, so reverse the array
+        (draft.products || []).slice().reverse().forEach(product => {
+            addProduct(product, true);
+
+            const rows = selectedProducts.querySelectorAll('.selected-product-row');
+            const row = rows[0];
+
+            if (row) {
+                row.querySelector('.quantity-input').value = product.quantity || '';
+                row.querySelector('.expiry-input').value = product.expiry_date || '';
+            }
+        });
+
+        updateProductCount();
+if (draftStatus) {
+    draftStatus.textContent = 'Draft restored successfully.';
+}
+
+draftReady = true;
+    })
+    .catch(error => {
+        console.error('Error restoring draft:', error);
+        draftReady = true;
+    });
+
+
+// Automatic Stock In draft saving
+
+let draftReady = false;
+let draftSaveTimer = null;
+
+function collectDraftData() {
+    const products = Array.from(
+        selectedProducts.querySelectorAll('.selected-product-row')
+    ).map(row => ({
+        product_id: row.querySelector('input[name$="[product_id]"]')?.value || '',
+        barcode: row.querySelector('input[name$="[barcode]"]')?.value || '',
+        product_name: row.cells[1].querySelector('.fw-semibold')?.textContent.trim() || '',
+        category: row.cells[2]?.textContent.trim() || '',
+        available_stock: row.cells[4]?.textContent.trim() || '',
+        unit: row.cells[5]?.textContent.trim() || '',
+        quantity: row.querySelector('.quantity-input')?.value || '',
+        expiry_date: row.querySelector('.expiry-input')?.value || ''
+    }));
+
+    return {
+        supplier_id: supplierSelect.value,
+        reference_no: document.getElementById('reference_no').value,
+        products: products
+    };
+}
+
+function scheduleDraftSave() {
+    if (!draftReady) return;
+
+    clearTimeout(draftSaveTimer);
+
+    draftStatus.textContent = 'Saving draft...';
+
+    draftSaveTimer = setTimeout(() => {
+        fetch(draftStoreUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                draft_data: collectDraftData()
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Draft saving failed.');
+            }
+
+            return response.json();
+        })
+        .then(data => {
+            draftStatus.textContent = 'Draft saved automatically.';
+        })
+        .catch(error => {
+            console.error('Draft saving error:', error);
+            draftStatus.textContent = 'Unable to save draft.';
+        });
+    }, 800);
+}
+
+// Save when supplier, reference, quantity or expiry changes
+form.addEventListener('input', scheduleDraftSave);
+form.addEventListener('change', scheduleDraftSave);
+
+// Detect products being added or removed
+const draftObserver = new MutationObserver(scheduleDraftSave);
+
+draftObserver.observe(selectedProducts, {
+    childList: true
+});
 
     // Search products
     async function searchProducts() {

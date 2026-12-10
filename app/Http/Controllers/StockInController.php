@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 use App\Models\Category;
 use App\Models\Unit;
 use App\Traits\LogsActivity;
+use App\Models\FormDraft;
 
 
 class StockInController extends Controller
@@ -380,6 +381,11 @@ $this->logActivity(
         }
 
 
+        // Delete the saved Stock In draft after successful submission
+FormDraft::where('user_id', auth()->id())
+    ->where('form_key', 'stock-in-create')
+    ->delete();
+
         return redirect()
             ->route('stock-in.index')
             ->with('success', 'Stock received successfully!');
@@ -444,11 +450,12 @@ $oldValues = [
 
 
     DB::transaction(function () use (
-        $referenceNo,
-        $validated,
-        $productsToCheck,
-        &$productsForAlerts
-    ) {
+    $referenceNo,
+    $validated,
+    $productsToCheck,
+    $oldValues,
+    &$productsForAlerts
+)  {
         $existingStockIns = StockIn::where('reference_no', $referenceNo)
             ->lockForUpdate()
             ->get();
@@ -635,6 +642,12 @@ $adjustedQuantity = DB::table('stock_adjustment_batches')
     foreach ($productsForAlerts as $product) {
         StockAlertService::checkMinimumStock($product);
     }
+
+
+    // Delete the saved edit draft after successful update
+FormDraft::where('user_id', auth()->id())
+    ->where('form_key', 'stock-in-edit-' . $referenceNo)
+    ->delete();
 
     return redirect()->route('stock-in.index')
         ->with('success', 'Stock In updated successfully!');

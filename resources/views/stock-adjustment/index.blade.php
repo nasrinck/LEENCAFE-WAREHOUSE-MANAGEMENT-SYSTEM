@@ -44,7 +44,9 @@
 -->
         <div class="card-body">
 
-            <form action="{{ route('stock-adjustment.store') }}" method="POST">
+            <form id="stockAdjustmentForm"
+      action="{{ route('stock-adjustment.store') }}"
+      method="POST">
                 @csrf
 
                 {{-- Date and Adjustment Type --}}
@@ -314,11 +316,17 @@ function showMessage(message, type = 'danger') {
 
 function addProduct(product) {
 
-    if (selectedProducts.querySelector('.product-row')) {
-        showMessage('Only one product can be adjusted at a time.', 'warning');
-        return;
-    }
+// Prevent the same product from being added twice.
+const duplicate = Array.from(
+    selectedProducts.querySelectorAll('.product-row')
+).some(function (row) {
+    return row.dataset.productId == product.id;
+});
 
+if (duplicate) {
+    showMessage('This product is already added to the adjustment list.', 'warning');
+    return;
+}
     const emptyRow = document.getElementById('emptyRow');
 
     if (emptyRow) {
@@ -327,13 +335,15 @@ function addProduct(product) {
 
     const row = document.createElement('tr');
 
-    row.classList.add('product-row');
+row.classList.add('product-row');
+row.dataset.productId = product.id;
 
     const cells = [];
 
     const numberCell = document.createElement('td');
-    numberCell.textContent = '1';
-    cells.push(numberCell);
+numberCell.textContent =
+    selectedProducts.querySelectorAll('.product-row').length + 1;
+cells.push(numberCell);
 
     const barcodeCell = document.createElement('td');
     barcodeCell.textContent = product.barcode;
@@ -352,7 +362,7 @@ function addProduct(product) {
 
     const quantityInput = document.createElement('input');
     quantityInput.type = 'number';
-    quantityInput.name = 'quantity';
+    quantityInput.name = 'quantity[]';
     quantityInput.className = 'form-control';
     quantityInput.min = '0.001';
     quantityInput.step = '0.001';
@@ -377,14 +387,14 @@ function addProduct(product) {
     // Hidden product ID
     const productIdInput = document.createElement('input');
     productIdInput.type = 'hidden';
-    productIdInput.name = 'product_id';
+    productIdInput.name = 'product_id[]';
     productIdInput.value = product.id;
     row.appendChild(productIdInput);
 
     // Hidden barcode
     const barcodeInput = document.createElement('input');
     barcodeInput.type = 'hidden';
-    barcodeInput.name = 'barcode';
+    barcodeInput.name = 'barcode[]';
     barcodeInput.value = product.barcode;
     row.appendChild(barcodeInput);
 
@@ -482,6 +492,11 @@ selectedProducts.addEventListener('click', function(event) {
 
     removeButton.closest('tr').remove();
 
+    // Update row numbers after removing a product.
+selectedProducts.querySelectorAll('.product-row').forEach((row, index) => {
+    row.cells[0].textContent = index + 1;
+});
+
     if (selectedProducts.querySelectorAll('.product-row').length === 0) {
         selectedProducts.innerHTML = `
             <tr id="emptyRow">
@@ -494,6 +509,207 @@ selectedProducts.addEventListener('click', function(event) {
     }
 
 });
+
+
+
+// ========================================
+// STOCK ADJUSTMENT AUTOMATIC DRAFT SYSTEM
+// ========================================
+
+const adjustmentForm = document.getElementById('stockAdjustmentForm');
+
+const adjustmentDraftKey = 'stock-adjustment-create';
+
+const adjustmentDraftUrl =
+    "{{ url('/form-drafts') }}/" +
+    encodeURIComponent(adjustmentDraftKey);
+
+const adjustmentCsrfToken =
+    adjustmentForm.querySelector('input[name="_token"]').value;
+
+let adjustmentDraftReady = false;
+let adjustmentDraftTimer = null;
+
+// Collect all form values and selected products.
+function collectAdjustmentDraft() {
+
+    const products = Array.from(
+        selectedProducts.querySelectorAll('.product-row')
+    ).map(row => ({
+        id: row.dataset.productId,
+        barcode: row.querySelector('input[name="barcode[]"]')?.value || '',
+        product_name: row.cells[2]?.textContent.trim() || '',
+        available_stock: row.cells[3]?.textContent.trim() || '',
+        quantity: row.querySelector('input[name="quantity[]"]')?.value || ''
+    }));
+
+    return {
+        adjustment_date:
+            adjustmentForm.querySelector('[name="adjustment_date"]').value,
+
+        adjustment_type:
+            adjustmentForm.querySelector('[name="adjustment_type"]').value,
+
+        reason:
+            adjustmentForm.querySelector('[name="reason"]').value,
+
+        products: products
+    };
+}
+
+// Restore selected products.
+function restoreAdjustmentDraft(draft) {
+
+    adjustmentForm.querySelector('[name="adjustment_date"]').value =
+        draft.adjustment_date || '';
+
+    adjustmentForm.querySelector('[name="adjustment_type"]').value =
+        draft.adjustment_type || '';
+
+    adjustmentForm.querySelector('[name="reason"]').value =
+        draft.reason || '';
+
+    selectedProducts.innerHTML = '';
+
+    (draft.products || []).forEach(function (product) {
+
+        addProduct({
+            id: product.id,
+            barcode: product.barcode,
+            product_name: product.product_name,
+            available_stock: product.available_stock
+        });
+
+        const rows = selectedProducts.querySelectorAll('.product-row');
+        const row = rows[rows.length - 1];
+
+        if (row) {
+            row.querySelector('input[name="quantity[]"]').value =
+                product.quantity || '';
+        }
+
+    });
+
+    // Restore the empty message if there are no products.
+    if (selectedProducts.querySelectorAll('.product-row').length === 0) {
+
+        selectedProducts.innerHTML = `
+            <tr id="emptyRow">
+                <td colspan="6" class="text-center py-4 text-muted">
+                    Search and select a product.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Load existing draft.
+fetch(adjustmentDraftUrl, {
+    headers: {
+        'Accept': 'application/json'
+    }
+})
+.then(response => {
+
+    if (!response.ok) {
+        throw new Error('Unable to load adjustment draft.');
+    }
+
+    return response.json();
+
+})
+.then(data => {
+
+    if (data.draft) {
+        restoreAdjustmentDraft(data.draft);
+        console.log('Stock Adjustment draft restored.');
+    }
+
+    adjustmentDraftReady = true;
+
+})
+.catch(error => {
+
+    console.error('Stock Adjustment draft restoration error:', error);
+    adjustmentDraftReady = true;
+
+});
+
+// Save draft automatically.
+function scheduleAdjustmentDraftSave() {
+
+    if (!adjustmentDraftReady) {
+        return;
+    }
+
+    clearTimeout(adjustmentDraftTimer);
+
+    adjustmentDraftTimer = setTimeout(function () {
+
+        fetch(adjustmentDraftUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': adjustmentCsrfToken
+            },
+            body: JSON.stringify({
+                draft_data: collectAdjustmentDraft()
+            })
+        })
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error('Draft saving failed.');
+            }
+
+            return response.json();
+
+        })
+        .then(() => {
+            console.log('Stock Adjustment draft saved.');
+        })
+        .catch(error => {
+            console.error('Stock Adjustment draft saving error:', error);
+        });
+
+    }, 800);
+}
+
+// Save changes to date, type, reason and quantities.
+adjustmentForm.addEventListener('input', scheduleAdjustmentDraftSave);
+adjustmentForm.addEventListener('change', scheduleAdjustmentDraftSave);
+
+// Detect products added or removed dynamically.
+const adjustmentDraftObserver = new MutationObserver(function () {
+    scheduleAdjustmentDraftSave();
+});
+
+adjustmentDraftObserver.observe(selectedProducts, {
+    childList: true
+});
+
+// Clear the draft only after Laravel confirms successful submission.
+adjustmentForm.addEventListener('submit', function () {
+
+    clearTimeout(adjustmentDraftTimer);
+
+    const pendingDrafts = JSON.parse(
+        sessionStorage.getItem('pendingDrafts') || '[]'
+    );
+
+    pendingDrafts.push({
+        url: adjustmentDraftUrl,
+        csrf: adjustmentCsrfToken
+    });
+
+    sessionStorage.setItem(
+        'pendingDrafts',
+        JSON.stringify(pendingDrafts)
+    );
+
+});
+
 </script>
 
 @endsection
