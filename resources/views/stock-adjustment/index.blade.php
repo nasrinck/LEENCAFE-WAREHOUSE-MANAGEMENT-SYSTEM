@@ -314,6 +314,18 @@ function showMessage(message, type = 'danger') {
 
 function addProduct(product) {
 
+// Prevent the same product from being added twice.
+const duplicate = Array.from(
+    selectedProducts.querySelectorAll('.product-row')
+).some(function (row) {
+    return row.dataset.productId == product.id;
+});
+
+if (duplicate) {
+    showMessage('This product is already added to the adjustment list.', 'warning');
+    return;
+}
+
     
 
     const emptyRow = document.getElementById('emptyRow');
@@ -324,7 +336,8 @@ function addProduct(product) {
 
     const row = document.createElement('tr');
 
-    row.classList.add('product-row');
+row.classList.add('product-row');
+row.dataset.productId = product.id;
 
     const cells = [];
 
