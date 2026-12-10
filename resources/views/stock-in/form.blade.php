@@ -14,15 +14,15 @@
         background: #ffffff;
         border: 1px solid #c2c7ce;
         border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 22px;
+        padding: 10px;
+        margin-bottom: 15px;
     }
 
     .section-heading {
         font-size: 16px;
         font-weight: 700;
         color: #323330;
-        margin-bottom: 18px;
+        margin-bottom: 10px;
     }
 
     .form-label {
@@ -780,7 +780,24 @@ checkReferenceNumber();
 
 
     // Add selected product to table
-function addProduct(product, isExisting = false) {
+    function addProduct(product, isExisting = false) {
+
+    // Prevent the same product from being added twice.
+    const duplicate = Array.from(
+        selectedProducts.querySelectorAll('.selected-product-row')
+    ).some(function (row) {
+        return row.dataset.productId == product.id;
+    });
+
+    if (duplicate) {
+        searchMessage.innerHTML =
+            '<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> This product is already in the Stock In list.</span>';
+
+        searchInput.value = '';
+        resultsBox.style.display = 'none';
+        searchInput.focus();
+        return;
+    }
 
     const rows = selectedProducts.querySelectorAll('.selected-product-row');
 
