@@ -322,6 +322,10 @@ const duplicate = Array.from(
 ).some(function (row) {
     return row.dataset.productId == product.id;
 });
+if (duplicate) {
+    showMessage('This product is already added to the adjustment list.', 'warning');
+    return;
+}
 
 if (duplicate) {
     showMessage('This product is already added to the adjustment list.', 'warning');

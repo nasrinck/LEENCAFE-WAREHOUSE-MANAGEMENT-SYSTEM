@@ -823,12 +823,11 @@ checkReferenceNumber();
         searchInput.focus();
         return;
     }
-    const rows = selectedProducts.querySelectorAll('.selected-product-row');
+const rows = selectedProducts.querySelectorAll('.selected-product-row');
     const emptyRow = document.getElementById('emptyRow');
     if (emptyRow) {
         emptyRow.remove();
     }
-
     const row = document.createElement('tr');
 
     row.className = 'selected-product-row';

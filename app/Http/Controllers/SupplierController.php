@@ -110,28 +110,38 @@ $this->logActivity(
             ->with('success', 'Supplier updated successfully!');
     }
 
-    public function destroy(Supplier $supplier)
-    {
+   public function destroy(Supplier $supplier)
+{
+    // Check whether this supplier is used in stock batches
+    if ($supplier->stockBatches()->exists()) {
+        return redirect()
+            ->route('suppliers.index')
+            ->with('error', 'This supplier is already assigned to stock records and cannot be deleted.');
+    }
 
     $oldValues = $supplier->only([
-    'supplier_name',
-    'contact_person',
-    'phone',
-    'email',
-    'address',
-    'status'
-]);
-        $supplier->delete();
+        'supplier_name',
+        'contact_person',
+        'phone',
+        'email',
+        'address',
+        'status'
+    ]);
 
-        $this->logActivity(
-    'Deleted',
-    'Suppliers',
-    'Deleted supplier: ' . $supplier->supplier_name,
-    $oldValues,
-    null
-);
+    $supplierName = $supplier->supplier_name;
 
-        return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier deleted successfully!');
-    }
+    $supplier->delete();
+
+    $this->logActivity(
+        'Deleted',
+        'Suppliers',
+        'Deleted supplier: ' . $supplierName,
+        $oldValues,
+        null
+    );
+
+    return redirect()
+        ->route('suppliers.index')
+        ->with('success', 'Supplier deleted successfully!');
+}
 }

@@ -454,8 +454,8 @@ $oldValues = [
     $validated,
     $productsToCheck,
     $oldValues,
-    &$productsForAlerts
-)  {
+   &$productsForAlerts
+) {
         $existingStockIns = StockIn::where('reference_no', $referenceNo)
             ->lockForUpdate()
             ->get();

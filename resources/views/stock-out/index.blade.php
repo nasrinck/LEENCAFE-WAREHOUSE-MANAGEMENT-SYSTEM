@@ -36,27 +36,13 @@
                     data-bs-dismiss="alert"></button>
         </div>
     @endif
-
-
-
-    
-   
-
-
-
     {{-- Stock Out History --}}
 <div class="card shadow-sm border-0 mt-4">
-
-    <div class="card-header bg-white py-3">
-        <h5 class="mb-0 fw-bold">Stock Out History</h5>
-    </div>
-
     <div class="card-body">
 
         {{-- Search Stock Out --}}
         <form action="{{ route('stock-out.index') }}" method="GET" class="mb-4">
             <div class="row g-2">
-
                 <div class="col-md-6">
                     <input type="text"
                            name="search"
@@ -64,7 +50,6 @@
                            placeholder="Search by Reference No."
                            value="{{ request('search') }}">
                 </div>
-
                 <div class="col-md-auto">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-search me-1"></i>
