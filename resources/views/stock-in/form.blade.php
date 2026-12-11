@@ -1053,7 +1053,7 @@ draftObserver.observe(selectedProducts, {
 });
 
     // Search products
-    async function searchProducts() {
+    async function searchProducts(showNotFoundModal = false) {
 
         const search = searchInput.value.trim();
 
@@ -1091,11 +1091,22 @@ draftObserver.observe(selectedProducts, {
 
             const data = await response.json();
 
-          if (response.status === 404 && !data.success) {
+            // Check whether the product was not found.
+if (
+    response.status === 404 ||
+    (response.ok && data.success && (!data.products || data.products.length === 0))
+) {
 
-    // Do not show "Product Not Found" for partial searches.
     resultsBox.style.display = 'none';
+    resultsBox.innerHTML = '';
     searchMessage.innerHTML = '';
+
+    notFoundSearchValue = search;
+
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('productNotFoundModal')
+    ).show();
+
     return;
 }
 
@@ -1167,39 +1178,41 @@ if (!response.ok || !data.success) {
 
 
     // Search button
-    searchButton.addEventListener('click', searchProducts);
+    searchButton.addEventListener('click', () => searchProducts(true));
 
 
 
-    // Open Add New Product popup
+   // Open Add New Product popup
 document.getElementById('openAddProductBtn').addEventListener('click', function () {
 
-    // Close Product Not Found popup
     const notFoundElement = document.getElementById('productNotFoundModal');
+    const addProductElement = document.getElementById('addProductModal');
+
     const notFoundModal = bootstrap.Modal.getInstance(notFoundElement);
+
+    // Wait until the first modal has completely closed.
+    notFoundElement.addEventListener('hidden.bs.modal', function openProductModal() {
+
+        notFoundElement.removeEventListener('hidden.bs.modal', openProductModal);
+
+        const productForm = document.getElementById('stockInProductForm');
+
+        productForm.reset();
+
+        // Fill the barcode entered in the search field.
+        document.getElementById('newProductBarcode').value = notFoundSearchValue;
+
+        document.getElementById('newProductMessage').innerHTML = '';
+
+        bootstrap.Modal.getOrCreateInstance(addProductElement).show();
+
+    });
 
     if (notFoundModal) {
         notFoundModal.hide();
     }
 
-    // Open Add New Product popup
-    const addProductModal = new bootstrap.Modal(
-        document.getElementById('addProductModal')
-    );
-
-    // Reset previous form data
-    document.getElementById('stockInProductForm').reset();
-
-    // Automatically fill the searched barcode/product name
-    document.getElementById('newProductBarcode').value = notFoundSearchValue;
-
-    document.getElementById('newProductMessage').innerHTML = '';
-
-    addProductModal.show();
 });
-
-
-
 
 // Save new product from Stock In popup
 document.getElementById('stockInProductForm').addEventListener('submit', async function (event) {
@@ -1280,7 +1293,7 @@ addProduct(data.product);
 
             clearTimeout(searchTimer);
 
-            searchProducts();
+            searchProducts(true);
 
         }
 
@@ -1399,8 +1412,13 @@ selectedProducts.addEventListener('click', function (event) {
 
         }
 
-        saveButton.disabled = true;
-        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+       // Stop automatic draft saving when submitting Stock In.
+clearTimeout(draftSaveTimer);
+draftReady = false;
+draftObserver.disconnect();
+
+saveButton.disabled = true;
+saveButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
 
     });
 
