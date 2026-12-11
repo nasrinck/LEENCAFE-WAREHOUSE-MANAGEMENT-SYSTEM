@@ -4,10 +4,20 @@
 
 <div class="container-fluid">
 
-    <div class="mb-4">
-        <h2 class="fw-bold">Add Category</h2>
-        <p class="text-muted">Create a new product category</p>
+   <div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold mb-0">Add Category</h2>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="history.back()">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </button>
     </div>
+
+    <p class="text-muted mb-0">Create a new product category</p>
+</div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">

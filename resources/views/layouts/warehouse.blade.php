@@ -552,7 +552,16 @@
 
                 @endif
 
-                @yield('content')
+<!--
+               <div class="container-fluid mb-3 text-end">
+    <button type="button" class="btn btn-outline-secondary"
+            onclick="history.back()">
+        <i class="bi bi-arrow-left"></i> Back
+    </button>
+</div>
+-->
+
+@yield('content')
 
             </div>
 

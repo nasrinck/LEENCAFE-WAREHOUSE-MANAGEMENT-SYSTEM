@@ -5,28 +5,37 @@
 <div class="container-fluid">
 
     {{-- Page Heading --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Stock In</h2>
-            <p class="text-muted mb-0">View and manage stock received from suppliers.</p>
-        </div>
 
-        <div class="d-flex gap-2">
+<div class="d-flex justify-content-between align-items-center mb-4">   
+      <div>   
+      <h2 class="fw-bold mb-1">Stock In</h2>        
+       <p class="text-muted mb-0">View and manage stock received from suppliers.</p>    
+</div>
 
-    <a href="{{ route('stock-in.deleted') }}"
-       class="btn btn-dark">
+<div class="d-flex gap-2 align-items-center">
+
+   
+
+    <a href="{{ route('stock-in.deleted') }}" class="btn btn-dark">
         <i class="bi bi-trash me-1"></i>
         Deleted Stock In
     </a>
 
-    <a href="{{ route('stock-in.create') }}"
-       class="btn btn-danger">
+    <a href="{{ route('stock-in.create') }}" class="btn btn-danger">
         <i class="bi bi-plus-lg me-1"></i>
         ADD STOCK IN
     </a>
-
+<!--
+     <button type="button"
+            class="btn btn-outline-secondary"
+            onclick="history.back()">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back
+    </button>
+-->
 </div>
-    </div>
+</div>
+
 <!--
     {{-- Success Message --}}
     @if(session('success'))

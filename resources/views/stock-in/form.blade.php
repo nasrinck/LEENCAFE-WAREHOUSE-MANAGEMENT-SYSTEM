@@ -3,9 +3,19 @@
 @section('content')
 
 <div class="mb-4">
-    <h4 class="fw-bold">
-    {{ isset($editingReference) ? 'Edit Stock In' : 'Stock In' }}
-</h4>
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="fw-bold">
+            {{ isset($editingReference) ? 'Edit Stock In' : 'Stock In' }}
+        </h4>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="history.back()">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </button>
+    </div>
+
     <p class="text-muted">Receive multiple products into the LEENCAFE warehouse.</p>
 </div>
 

@@ -11,11 +11,18 @@
 @endif
 
 <div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="fw-bold mb-0">Add New Supplier</h4>
 
-    <h4 class="fw-bold">Add New Supplier</h4>
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="history.back()">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </button>
+    </div>
 
-    <p class="text-muted">Enter supplier information below.</p>
-
+    <p class="text-muted mb-0">Enter supplier information below.</p>
 </div>
 
 

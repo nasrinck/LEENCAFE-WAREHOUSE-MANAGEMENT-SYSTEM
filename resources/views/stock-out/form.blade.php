@@ -4,15 +4,25 @@
 
 <div class="container-fluid">
 
-    {{-- Page Heading --}}
-    <div class="mb-4">
+  {{-- Page Heading --}}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
         <h2 class="fw-bold mb-1">
-    {{ isset($editing) && $editing ? 'Edit Stock Out' : 'Stock Out' }}
-</h2>
-        <p class="text-muted mb-0">
-            Issue multiple products from warehouse stock
-        </p>
+            {{ isset($editing) && $editing ? 'Edit Stock Out' : 'Stock Out' }}
+        </h2>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="history.back()">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </button>
     </div>
+
+    <p class="text-muted mb-0">
+        Issue multiple products from warehouse stock
+    </p>
+</div>
 
 
     {{-- Validation Errors --}}
