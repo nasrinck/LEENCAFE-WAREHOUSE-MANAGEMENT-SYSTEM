@@ -15,6 +15,7 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\FormDraftController;
+use App\Http\Controllers\ItemReportController;
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
@@ -250,6 +251,12 @@ Route::post('/form-drafts/{formKey}', [FormDraftController::class, 'store'])
 Route::delete('/form-drafts/{formKey}', [FormDraftController::class, 'destroy'])
     ->name('form-drafts.destroy');
 
+
+// Item Report
+Route::get('/item-report', [ItemReportController::class, 'index'])
+    ->name('item-report.index');
+ Route::get('/item-report/export-excel', [ItemReportController::class, 'exportExcel'])
+    ->name('item-report.export');
 });
 
 require __DIR__.'/auth.php';

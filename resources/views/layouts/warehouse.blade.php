@@ -311,11 +311,12 @@
 
 @php
     $reportActive = request()->routeIs(
-        'stock-opening-report.*',
-        'stock-in-report.*',
-        'stock-out-report.*',
-         'stock-adjustment-report.*'
-    );
+    'stock-opening-report.*',
+    'stock-in-report.*',
+    'stock-out-report.*',
+    'stock-adjustment-report.*',
+    'item-report.*'
+);
 @endphp
 
 <li class="nav-item {{ $reportActive ? 'menu-open' : '' }}">
@@ -364,6 +365,14 @@
        class="nav-link {{ request()->routeIs('stock-adjustment-report.*') ? 'active' : '' }}">
         <i class="nav-icon bi bi-file-earmark-text"></i>
         <p>Stock Adjustment Report</p>
+    </a>
+</li>
+
+           <li class="nav-item">
+    <a href="{{ route('item-report.index') }}"
+       class="nav-link {{ request()->routeIs('item-report.*') ? 'active' : '' }}">
+        <i class="nav-icon bi bi-file-earmark-spreadsheet"></i>
+        <p>Item Report</p>
     </a>
 </li>
 
